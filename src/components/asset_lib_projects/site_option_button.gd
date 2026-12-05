@@ -3,9 +3,11 @@ extends OptionButton
 
 signal site_selected
 
-const default_site = "https://godotengine.org/asset-library/api"
-var default_repositories := {
-	"godotengine.org (Official)": default_site
+const STORE_SITE = "https://store.godotengine.org/api/v1"
+const LEGACY_SITE = "https://godotengine.org/asset-library/api"
+const default_repositories := {
+	"Godot Asset Store (Official)": STORE_SITE,
+	"godotengine.org (Legacy)": LEGACY_SITE,
 }
 
 
@@ -30,10 +32,11 @@ func enable() -> void:
 
 func _update_options() -> void:
 	clear()
-	var repositories := Config.editor_settings_proxy_get(
-		"asset_library/available_urls", 
-		default_repositories
-	) as Dictionary
+	var repositories := default_repositories.duplicate()
+	for key: String in ["asset_store/available_urls", "asset_library/available_urls"]:
+		var configured: Variant = Config.editor_settings_proxy_get(key, {})
+		if configured is Dictionary:
+			repositories.merge(configured as Dictionary, true)
 	var idx := 0
 	for key: String in repositories.keys():
 		add_item(key)
@@ -43,5 +46,5 @@ func _update_options() -> void:
 
 func get_selected_site() -> String:
 	if get_selected_id() == -1:
-		return default_site
+		return STORE_SITE
 	return get_selected_metadata()

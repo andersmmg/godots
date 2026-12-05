@@ -11,12 +11,10 @@ func _ready() -> void:
 
 func configure(item: AssetLib.Item) -> void:
 	clear()
-	add_text(tr("Version:") + " " + item.version_string + "\n")
-	add_text(tr("Contents:") + " ")
-	push_meta(item.browse_url)
-	add_text(tr("View Files"))
-	pop()
-	add_text("\n" + tr("Description:") + "\n\n")
-	append_text(item.description)
+	if not item.body_bbcode.is_empty():
+		append_text(item.body_bbcode)
+	else:
+		# escape legacy description
+		append_text(item.description.replace("[", "[lb]"))
 	set_selection_enabled(true)
 	set_context_menu_enabled(true)

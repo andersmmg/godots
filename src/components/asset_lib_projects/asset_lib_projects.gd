@@ -10,7 +10,7 @@ signal download_requested(item: AssetLib.Item, icon: Texture2D)
 @onready var _assets_container := %AssetsContainer as AssetsContainer
 @onready var _filter_edit := %FilterEdit as LineEdit
 @onready var _version_option_button := %VersionOptionButton as GodotVersionOptionButton
-@onready var _sort_option_button := %SortOptionButton as OptionButton
+@onready var _sort_option_button := %SortOptionButton as AssetLibSortOptionButton
 @onready var _category_option_button := %CategoryOptionButton as AssetCategoryOptionButton
 @onready var _site_option_button := %SiteOptionButton as AssetLibProjectsSiteOptionButton
 @onready var _support_menu_button := %SupportMenuButton as AssetLibProjectsSupportMenuButton
@@ -49,7 +49,7 @@ func init(
 		item_details.download_requested.connect(func(item: AssetLib.Item, icon: Texture2D) -> void:
 			download_requested.emit(item, icon)
 		)
-		item_details.init(item.id as String, asset_lib, images_src)
+		item_details.init(item.id as String, asset_lib, images_src, _get_asset_lib_params())
 		add_child(item_details)
 		item_details.popup_centered()
 	)
@@ -157,8 +157,17 @@ func __async_load_configuration() -> Error:
 	_scroll_container.dim()
 	_error_container.hide()
 
+	var api := _get_asset_lib().api()
+	_sort_option_button.set_api(api)
+	_support_menu_button.visible = api == AssetLib.Api.LEGACY
+	_filter_edit.placeholder_text = (
+		tr("Search templates and demos. Use tags by including \"#tagname\".")
+		if api == AssetLib.Api.STORE
+		else tr("Search Templates, Projects, and Demos")
+	)
 	var config_load_errors := await _category_option_button.async_load_items(
-		_site_option_button.get_selected_site()
+		_site_option_button.get_selected_site(),
+		api
 	)
 
 	var return_err: Error = OK
@@ -213,16 +222,23 @@ func _update_fetch_assets_status_label(items: AssetLib.Items, params: AssetLib.P
 		_set_status(tr("Failed to load assets list."))
 		return
 	if len(items.result) == 0:
+		var is_store := _get_asset_lib().api() == AssetLib.Api.STORE
 		if params.filter.is_empty():
-			_set_status(tr(
-				"No results compatible with Godot %s for support level(s): %s.\nCheck the enabled support levels using the 'Support' button in the top-right corner."
-			) % [params.godot_version, _support_menu_button.get_support_string()])
+			if is_store:
+				_set_status(tr("No results compatible with Godot %s.\nTry a different version.") % params.godot_version)
+			else:
+				_set_status(tr(
+					"No results compatible with Godot %s for support level(s): %s.\nCheck the enabled support levels using the 'Support' button in the top-right corner."
+				) % [params.godot_version, _support_menu_button.get_support_string()])
 		else:
-			_set_status(tr(
-				"No results for \"%s\" for support level(s): %s." % [
-					params.filter_raw, _support_menu_button.get_support_string()
-				]
-			))
+			if is_store:
+				_set_status(tr("No results for \"%s\".") % params.filter_raw)
+			else:
+				_set_status(tr(
+					"No results for \"%s\" for support level(s): %s." % [
+						params.filter_raw, _support_menu_button.get_support_string()
+					]
+				))
 	else:
 		_status_label.hide()
 
