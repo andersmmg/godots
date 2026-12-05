@@ -6,6 +6,7 @@ const theme_source = preload("res://theme/theme.gd")
 @export var _local_editors: LocalEditorsControl
 @export var _projects: ProjectsControl
 @export var _asset_lib_projects: AssetLibProjects
+@export var _godot_news: GodotNewsControl
 @export var _godots_releases: GodotsReleasesControl
 @export var _auto_updates: AutoUpdates
 @export var _asset_download: PackedScene
@@ -62,6 +63,7 @@ func _ready() -> void:
 	
 	_title_tabs.add_child(TitleTabButton.new("ProjectList", tr("Projects"), _tab_container, [_projects]))
 	_title_tabs.add_child(TitleTabButton.new("AssetLib", tr("Asset Library"), _tab_container, [_asset_lib_projects]))
+	_title_tabs.add_child(TitleTabButton.new("ExternalLink", tr("News"), _tab_container, [_godot_news]))
 	_title_tabs.add_child(TitleTabButton.new("GodotMonochrome", tr("Editors"), _tab_container, [_local_editors, _remote_editors]))
 	#_title_tabs.add_child(TitleTabButton.new("GodotMonochrome", tr("Remote Editors"), _tab_container, _remote_editors))
 	#_title_tabs.add_child(TitleTabButton.new(null, tr("Updates"), _tab_container, _updates))
@@ -135,6 +137,7 @@ func _ready() -> void:
 
 	_setup_godots_releases()
 	_setup_asset_lib_projects()
+	_setup_godot_news()
 	
 	Context.add(self, %CommandViewer)
 
@@ -277,6 +280,15 @@ func _setup_asset_lib_projects() -> void:
 #			RemoteImageSrc.FileByUrlSrcAsIs.new(),
 			RemoteImageSrc.FileByUrlCachedEtag.new(),
 			self.get_theme_icon("FileBrokenBigThumb", "EditorIcons")
+		)
+	)
+
+
+func _setup_godot_news() -> void:
+	_godot_news.init(
+		RemoteImageSrc.LoadFileBuffer.new(
+			RemoteImageSrc.FileByUrlCachedEtag.new(),
+			get_theme_icon("FileBrokenBigThumb", "EditorIcons")
 		)
 	)
 

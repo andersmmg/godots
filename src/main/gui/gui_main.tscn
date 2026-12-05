@@ -1,4 +1,4 @@
-[gd_scene load_steps=16 format=3 uid="uid://omgg45dpxftx"]
+[gd_scene load_steps=17 format=3 uid="uid://omgg45dpxftx"]
 
 [ext_resource type="Script" uid="uid://rj237qsrvde4" path="res://src/main/gui/gui_main.gd" id="1_yjveq"]
 [ext_resource type="PackedScene" uid="uid://cb6u1mub27xo" path="res://src/components/asset_download/asset_download.tscn" id="2_gfvot"]
@@ -10,13 +10,14 @@
 [ext_resource type="PackedScene" uid="uid://pa8k1h8e2ib" path="res://src/components/godots_releases/godots_releases.tscn" id="8_aidwm"]
 [ext_resource type="PackedScene" uid="uid://cnweym2t3je6y" path="res://src/components/downloads_container/downloads_container.tscn" id="9_drkdu"]
 [ext_resource type="PackedScene" uid="uid://cdyq5l2atcuap" path="res://src/components/asset_lib_projects/asset_lib_projects.tscn" id="9_drvxo"]
+[ext_resource type="PackedScene" path="res://src/components/godot_news/godot_news.tscn" id="15_news"]
 [ext_resource type="Script" uid="uid://dcf4qjuio4jrj" path="res://src/components/misc/news_button.gd" id="10_ciylo"]
 [ext_resource type="Script" uid="uid://cem5jcbasufp" path="res://src/components/misc/notifications_button.gd" id="11_qd3hf"]
 [ext_resource type="PackedScene" uid="uid://buwhvihmtjeff" path="res://src/components/tags/manage_tags.tscn" id="12_6d5cn"]
 [ext_resource type="PackedScene" uid="uid://btxxnjmhy4bqw" path="res://src/components/command_viewer/command_viewer.tscn" id="13_mk5sf"]
 [ext_resource type="PackedScene" uid="uid://b3aprmu6od0wa" path="res://src/components/settings/settings_window.tscn" id="14_3j6hr"]
 
-[node name="Main" type="Control" node_paths=PackedStringArray("_remote_editors", "_local_editors", "_projects", "_asset_lib_projects", "_godots_releases", "_auto_updates", "_title_tabs", "_updates", "_tab_container")]
+[node name="Main" type="Control" node_paths=PackedStringArray("_remote_editors", "_local_editors", "_projects", "_asset_lib_projects", "_godot_news", "_godots_releases", "_auto_updates", "_title_tabs", "_updates", "_tab_container")]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -28,6 +29,7 @@ _remote_editors = NodePath("GuiBase/MainVBox/Content/VBoxContainer/TabContainer/
 _local_editors = NodePath("GuiBase/MainVBox/Content/VBoxContainer/TabContainer/Local Editors")
 _projects = NodePath("GuiBase/MainVBox/Content/VBoxContainer/TabContainer/Local Projects")
 _asset_lib_projects = NodePath("GuiBase/MainVBox/Content/VBoxContainer/TabContainer/Asset Library Projects")
+_godot_news = NodePath("GuiBase/MainVBox/Content/VBoxContainer/TabContainer/News")
 _godots_releases = NodePath("GuiBase/MainVBox/Content/VBoxContainer/TabContainer/Updates")
 _auto_updates = NodePath("AutoUpdates")
 _asset_download = ExtResource("2_gfvot")
@@ -85,6 +87,10 @@ tabs_visible = false
 layout_mode = 2
 
 [node name="Asset Library Projects" parent="GuiBase/MainVBox/Content/VBoxContainer/TabContainer" instance=ExtResource("9_drvxo")]
+visible = false
+layout_mode = 2
+
+[node name="News" parent="GuiBase/MainVBox/Content/VBoxContainer/TabContainer" instance=ExtResource("15_news")]
 visible = false
 layout_mode = 2
 
