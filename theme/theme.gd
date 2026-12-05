@@ -205,92 +205,75 @@ static func make_empty_stylebox(p_margin_left := -1, p_margin_top := -1, p_margi
 	return style
 
 
-static func create_editor_theme(p_theme: Variant) -> Theme:
-	var theme := Theme.new()
-
-	# Controls may rely on the scale for their internal drawing logic.
-	theme.set_default_base_scale(EDSCALE)
-
-	# Theme settings
-	var accent_color := EDITOR_GET("interface/theme/accent_color", Color(0.439, 0.729, 0.98)) as Color
-	var base_color := EDITOR_GET("interface/theme/base_color", Color(0.212, 0.239, 0.29)) as Color
-	var contrast := EDITOR_GET("interface/theme/contrast", 0.3) as float
-	var increase_scrollbar_touch_area := EDITOR_GET("interface/touchscreen/increase_scrollbar_touch_area", false) as bool
-	var gizmo_handle_scale := EDITOR_GET("interface/touchscreen/scale_gizmo_handles", 1) as float
-	var draw_extra_borders := EDITOR_GET("interface/theme/draw_extra_borders", false) as bool
-	var icon_saturation := EDITOR_GET("interface/theme/icon_saturation", 1) as float
-	var relationship_line_opacity := EDITOR_GET("interface/theme/relationship_line_opacity", 0.1) as float
-
-	var preset := EDITOR_GET("interface/theme/preset", "Default") as String
-
-	var border_size := EDITOR_GET("interface/theme/border_size", 0) as float
-	var corner_radius := EDITOR_GET("interface/theme/corner_radius", 3) as float
-
-	var preset_accent_color: Color
-	var preset_base_color: Color
-	var preset_contrast := 0.
-	var preset_draw_extra_borders := false
-
+static func resolve_preset(preset: String) -> Dictionary:
 	var default_contrast := 0.3
+	var accent_color: Color
+	var base_color: Color
+	var contrast := default_contrast
+	var draw_extra_borders := false
 
 	# Please use alphabetical order if you're adding a new theme here
 	# (after "Custom")
 
-	if preset == "Custom":
-		accent_color = EDITOR_GET("interface/theme/accent_color", Color(0.439, 0.729, 0.98))
-		base_color = EDITOR_GET("interface/theme/base_color", Color(0.212, 0.239, 0.29))
-		contrast = EDITOR_GET("interface/theme/contrast", 0.3)
-	elif preset == "Breeze Dark":
-		preset_accent_color = Color(0.26, 0.76, 1.00)
-		preset_base_color = Color(0.24, 0.26, 0.28)
-		preset_contrast = default_contrast
-	elif preset == "Godot 2":
-		preset_accent_color = Color(0.53, 0.67, 0.89)
-		preset_base_color = Color(0.24, 0.23, 0.27)
-		preset_contrast = default_contrast
-	elif preset == "Godot Dash":
-		preset_accent_color = Color(0.388235, 0.478431, 0.996078, 1)
-		preset_base_color = Color(0.054902, 0.0627451, 0.0745098, 1)
-		preset_contrast = 0.3
-	elif preset == "Gray":
-		preset_accent_color = Color(0.44, 0.73, 0.98)
-		preset_base_color = Color(0.24, 0.24, 0.24)
-		preset_contrast = default_contrast
-	elif preset == "Light":
-		preset_accent_color = Color(0.18, 0.50, 1.00)
-		preset_base_color = Color(0.9, 0.9, 0.9)
-		# A negative contrast rate looks better for light themes, since it better follows the natural order of UI "elevation".
-		preset_contrast = -0.08
-	elif preset == "Solarized (Dark)":
-		preset_accent_color = Color(0.15, 0.55, 0.82)
-		preset_base_color = Color(0.04, 0.23, 0.27)
-		preset_contrast = default_contrast
-	elif preset == "Solarized (Light)":
-		preset_accent_color = Color(0.15, 0.55, 0.82)
-		preset_base_color = Color(0.89, 0.86, 0.79)
-		# A negative contrast rate looks better for light themes, since it better follows the natural order of UI "elevation".
-		preset_contrast = -0.08
-	elif preset == "Black (OLED)":
-		preset_accent_color = Color(0.45, 0.75, 1.0)
-		preset_base_color = Color(0, 0, 0)
-		# The contrast rate value is irrelevant on a fully black theme.
-		preset_contrast = 0.0
-		preset_draw_extra_borders = true
-	else: # Default
-		preset_accent_color = Color(0.44, 0.73, 0.98)
-		preset_base_color = Color(0.21, 0.24, 0.29)
-		preset_contrast = default_contrast
+	match preset:
+		"Custom":
+			accent_color = EDITOR_GET("interface/theme/accent_color", Color(0.439, 0.729, 0.98)) as Color
+			base_color = EDITOR_GET("interface/theme/base_color", Color(0.212, 0.239, 0.29)) as Color
+			contrast = EDITOR_GET("interface/theme/contrast", 0.3) as float
+			draw_extra_borders = EDITOR_GET("interface/theme/draw_extra_borders", false) as bool
+		"Breeze Dark":
+			accent_color = Color(0.26, 0.76, 1.00)
+			base_color = Color(0.24, 0.26, 0.28)
+		"Godot 2":
+			accent_color = Color(0.53, 0.67, 0.89)
+			base_color = Color(0.24, 0.23, 0.27)
+		"Godot Dash":
+			accent_color = Color(0.388235, 0.478431, 0.996078, 1)
+			base_color = Color(0.054902, 0.0627451, 0.0745098, 1)
+		"Gray":
+			accent_color = Color(0.44, 0.73, 0.98)
+			base_color = Color(0.24, 0.24, 0.24)
+		"Light":
+			accent_color = Color(0.18, 0.50, 1.00)
+			base_color = Color(0.9, 0.9, 0.9)
+			# A negative contrast rate looks better for light themes, since it better follows the natural order of UI "elevation".
+			contrast = -0.08
+		"Solarized (Dark)":
+			accent_color = Color(0.15, 0.55, 0.82)
+			base_color = Color(0.04, 0.23, 0.27)
+		"Solarized (Light)":
+			accent_color = Color(0.15, 0.55, 0.82)
+			base_color = Color(0.89, 0.86, 0.79)
+			# A negative contrast rate looks better for light themes, since it better follows the natural order of UI "elevation".
+			contrast = -0.08
+		"Black (OLED)":
+			accent_color = Color(0.45, 0.75, 1.0)
+			base_color = Color(0, 0, 0)
+			# The contrast rate value is irrelevant on a fully black theme.
+			contrast = 0.0
+			draw_extra_borders = true
+		_: # Default
+			accent_color = Color(0.44, 0.73, 0.98)
+			base_color = Color(0.21, 0.24, 0.29)
+
+	return {
+		"accent": accent_color,
+		"base": base_color,
+		"contrast": contrast,
+		"draw_extra_borders": draw_extra_borders,
+	}
+
+
+static func create_editor_theme(p_theme: Variant) -> Theme:
+	var preset := EDITOR_GET("interface/theme/preset", "Default") as String
+	var preset_data := resolve_preset(preset)
+	var accent_color := preset_data["accent"] as Color
+	var base_color := preset_data["base"] as Color
+	var contrast := preset_data["contrast"] as float
+	var draw_extra_borders := preset_data["draw_extra_borders"] as bool
 
 	if preset != "Custom":
-		accent_color = preset_accent_color
-		base_color = preset_base_color
-		contrast = preset_contrast
-		draw_extra_borders = preset_draw_extra_borders
 		Config.editor_settings_proxy_set("interface/theme/icon_and_font_color", 0)
-#		EditorSettings::get_singleton().set_initial_value("interface/theme/accent_color", accent_color)
-#		EditorSettings::get_singleton().set_initial_value("interface/theme/base_color", base_color)
-#		EditorSettings::get_singleton().set_initial_value("interface/theme/contrast", contrast)
-#		EditorSettings::get_singleton().set_initial_value("interface/theme/draw_extra_borders", draw_extra_borders)
 
 	Config.editor_settings_proxy_set("interface/theme/preset", preset)
 	Config.editor_settings_proxy_set("interface/theme/accent_color", accent_color)
@@ -298,6 +281,26 @@ static func create_editor_theme(p_theme: Variant) -> Theme:
 	Config.editor_settings_proxy_set("interface/theme/contrast", contrast)
 	Config.editor_settings_proxy_set("interface/theme/draw_extra_borders", draw_extra_borders)
 	Config.save()
+
+	if (EDITOR_GET("interface/theme/style", "Classic") as String) == "Modern":
+		var modern := load("res://theme/theme_modern.gd") as GDScript
+		return modern.call("create") as Theme
+
+	var theme := Theme.new()
+
+	# Controls may rely on the scale for their internal drawing logic
+	theme.set_default_base_scale(EDSCALE)
+
+	# Theme settings
+	var increase_scrollbar_touch_area := EDITOR_GET("interface/touchscreen/increase_scrollbar_touch_area", false) as bool
+	var gizmo_handle_scale := EDITOR_GET("interface/touchscreen/scale_gizmo_handles", 1) as float
+	var icon_saturation := EDITOR_GET("interface/theme/icon_saturation", 1) as float
+	var relationship_line_opacity := EDITOR_GET("interface/theme/relationship_line_opacity", 0.1) as float
+
+	var border_size := EDITOR_GET("interface/theme/border_size", 0) as float
+	var corner_radius := EDITOR_GET("interface/theme/corner_radius", 3) as float
+
+	var default_contrast := 0.3
 	
 # Colors
 #	var dark_theme = EditorSettings::get_singleton().is_dark_theme()

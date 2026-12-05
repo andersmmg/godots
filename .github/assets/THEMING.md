@@ -19,6 +19,7 @@ Godots is fully compatible with Godot4 themes. To get them work, simply put desi
 [theme]
 interface/editor/main_font_size=14
 interface/editor/custom_display_scale=1.25
+interface/theme/style="Modern"
 interface/theme/preset="Default"
 interface/theme/icon_and_font_color=0
 interface/theme/base_color=Color(0.21, 0.24, 0.29, 1)

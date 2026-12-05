@@ -1,6 +1,8 @@
 class_name SettingsWindow
 extends AcceptDialog
 
+const theme_source = preload("res://theme/theme.gd")
+
 signal _setting_changed(setting: Setting, new_value: Variant)
 signal _settings_changed
 
@@ -61,6 +63,16 @@ func _prepare_settings() -> Array:
 			tr("Restore last window size and position on startup.")
 		)),
 		
+		SettingRestartRequired(SettingChangeObserved(SettingCfg(
+			"application/theme/style",
+			ConfigFileValue.new(
+				IConfigFileLike.of_config(Config._cfg),
+				"theme",
+				"interface/theme/style"
+			).bake_default("Classic"),
+			SettingThemeStyle,
+		))),
+
 		SettingRestartRequired(SettingChangeObserved(SettingCfg(
 			"application/theme/preset",
 			ConfigFileValue.new(
@@ -237,10 +249,13 @@ func raise_settings() -> void:
 func _setup_settings() -> void:
 	var settings := _prepare_settings().filter(func(x: Variant) -> bool: return x != null)
 	
+	var by_category := {}
 	for setting: Setting in settings:
+		by_category[setting.category.raw] = setting
 		setting.bind_settings_window(self)
 		setting.validate()
 		setting.add_control(SettingControlTarget.new(%InspectorVBox, setting.category.raw))
+	_link_preset_colors(by_category)
 	
 	var tree := %SectionsTree as Tree
 	tree.item_selected.connect(func() -> void:
@@ -274,6 +289,23 @@ func _setup_settings() -> void:
 				selected = true
 
 
+func _link_preset_colors(by_category: Dictionary) -> void:
+	var preset := by_category.get("application/theme/preset") as Setting
+	var base_color := by_category.get("application/theme/base_color") as Setting
+	var accent_color := by_category.get("application/theme/accent_color") as Setting
+	var contrast := by_category.get("application/theme/contrast") as Setting
+	if preset == null or base_color == null or accent_color == null or contrast == null:
+		return
+	preset.changed.connect(func(preset_name: Variant) -> void:
+		if preset_name == "Custom":
+			return
+		var preset_data := theme_source.resolve_preset(preset_name as String)
+		base_color.set_value_silently(preset_data["base"])
+		accent_color.set_value_silently(preset_data["accent"])
+		contrast.set_value_silently(preset_data["contrast"])
+	)
+
+
 func _update_settings_visibility(section: String) -> void:
 	for node in %InspectorVBox.get_children():
 		var should_be_visible := node.has_meta("category") and (node.get_meta("category") as String).begins_with(section)
@@ -284,17 +316,25 @@ func SettingCfg(category: String, cfg_value: ConfigFileValue, prop_factory: Vari
 	if prop_factory is Script:
 		prop_factory = func(a1: Variant, a2: Variant, a3: Variant, a4: Variant) -> Setting: 
 			return (prop_factory as Script).call("new", a1, a2, a3, a4)
-	return ((prop_factory as Callable).call(
+	var setting := (prop_factory as Callable).call(
 		category, 
-		cfg_value.ret(),
-		tooltip,
+		cfg_value.ret(), 
+		tooltip, 
 		cfg_value.get_baked_default()
-	) as Setting).on_value_changed(func(v: Variant) -> void: cfg_value.put_custom(v, IConfigFileLike.of_config(Config._cfg)))
+	) as Setting
+	setting.on_value_changed(func(v: Variant) -> void:
+		if setting.syncing:
+			return
+		cfg_value.put_custom(v, IConfigFileLike.of_config(Config._cfg))
+	)
+	return setting
 
 
 func SettingChangeObserved(origin: Setting) -> Setting:
 	return origin.on_value_changed(
 		func(new_value: Variant) -> void: 
+			if origin.syncing:
+				return
 			_setting_changed.emit(origin, new_value)
 			_settings_changed.emit()
 	)
@@ -357,6 +397,7 @@ class Setting extends RefCounted:
 	signal changed(new_value: Variant)
 	
 	var category: Category
+	var syncing := false
 	var _value: Variant
 	var _tooltip: String
 	var _default_value: Variant
@@ -384,6 +425,11 @@ class Setting extends RefCounted:
 	func set_value_and_notify(value: Variant) -> void:
 		set_value(value)
 		notify_changed()
+	
+	func set_value_silently(value: Variant) -> void:
+		syncing = true
+		set_value_and_notify(value)
+		syncing = false
 	
 	func validate() -> void:
 		category.validate()
@@ -758,6 +804,21 @@ class ThemePresetOptionButton extends SettingOptionButton:
 			)
 		]).add_to(target)
 		super.add_control(target)
+
+
+func SettingThemeStyle(a1: String, a2: Variant, a3: String, a4: Variant) -> SettingOptionButton:
+	return SettingOptionButton.new(a1, a2, a3, a4,
+		{
+			1: {
+				"name": "Modern",
+				"value": "Modern"
+			},
+			2: {
+				"name": "Classic",
+				"value": "Classic"
+			},
+		}, "Classic"
+	)
 
 
 func SettingThemePreset(a1: String, a2: String, a3: String, a4: Variant) -> ThemePresetOptionButton:
